@@ -1,0 +1,361 @@
+# MediaTools - Free Online Video & Audio Tools
+
+> MediaTools is a free online platform offering 26+ tools for video editing, audio processing, and image manipulation. No signup required.
+
+## About
+MediaTools provides browser-based media processing tools powered by FFmpeg. All processing happens on our servers - no software installation needed. Files are automatically deleted after processing.
+
+## API for LLMs
+MediaTools provides a REST API that LLMs can use to process media files programmatically. No authentication required.
+
+### Base URL
+```
+https://mediatools.hsingh.app/api
+```
+
+### Workflow
+1. Upload file to processing endpoint (POST with multipart/form-data)
+2. Receive `task_id` in response
+3. Poll `/api/tools/progress/{task_id}` for status
+4. When `status: "completed"`, download from `/api/tools/download/{task_id}`
+
+### Response Format
+All processing endpoints return:
+```json
+{"task_id": "uuid", "message": "Processing started"}
+```
+
+Progress endpoint returns:
+```json
+{"type": "tool-name", "status": "processing|completed|failed", "progress": 0-100, "error": null}
+```
+
+### API Endpoints
+
+#### Video Processing
+
+**Trim Video**
+```
+POST /api/tools/trim-video
+Content-Type: multipart/form-data
+- video: file (required)
+- start_time: string (default: "0") - Start time in seconds
+- end_time: string (default: "10") - End time in seconds
+```
+
+**Crop Video**
+```
+POST /api/tools/crop-video
+Content-Type: multipart/form-data
+- video: file (required)
+- x: int (default: 0) - X offset
+- y: int (default: 0) - Y offset
+- width: int (required) - Crop width
+- height: int (required) - Crop height
+```
+
+**Compress Video**
+```
+POST /api/tools/compress-video
+Content-Type: multipart/form-data
+- video: file (required)
+- crf: int (default: 23) - Quality 0-51 (lower=better, 23=default)
+```
+
+**Resize Video**
+```
+POST /api/tools/resize-video
+Content-Type: multipart/form-data
+- video: file (required)
+- width: int (default: 1280)
+- height: int (default: 720) - Use -1 to maintain aspect ratio
+```
+
+**Rotate Video**
+```
+POST /api/tools/rotate-video
+Content-Type: multipart/form-data
+- video: file (required)
+- rotation: string (default: "90") - Options: "90", "180", "270"
+```
+
+**Flip Video**
+```
+POST /api/tools/flip-video
+Content-Type: multipart/form-data
+- video: file (required)
+- direction: string (default: "horizontal") - Options: "horizontal", "vertical"
+```
+
+**Video Speed**
+```
+POST /api/tools/video-speed
+Content-Type: multipart/form-data
+- video: file (required)
+- speed: float (default: 2.0) - Range: 0.25-4.0
+```
+
+**Reverse Video**
+```
+POST /api/tools/reverse-video
+Content-Type: multipart/form-data
+- video: file (required)
+```
+
+**Loop Video**
+```
+POST /api/tools/loop-video
+Content-Type: multipart/form-data
+- video: file (required)
+- loops: int (default: 2) - Number of loops 2-10
+```
+
+**Boomerang**
+```
+POST /api/tools/boomerang
+Content-Type: multipart/form-data
+- video: file (required)
+- loops: int (default: 2) - Number of forward-reverse loops
+```
+
+**Aspect Ratio**
+```
+POST /api/tools/aspect-ratio
+Content-Type: multipart/form-data
+- video: file (required)
+- ratio: string (default: "16:9") - Options: "16:9", "9:16", "1:1", "4:3", "4:5"
+```
+
+**Convert Format**
+```
+POST /api/tools/convert-format
+Content-Type: multipart/form-data
+- video: file (required)
+- format: string (default: "mp4") - Options: "mp4", "webm", "mov", "avi", "mkv"
+```
+
+**Video to GIF**
+```
+POST /api/tools/video-to-gif
+Content-Type: multipart/form-data
+- video: file (required)
+- fps: int (default: 10) - Frames per second
+- width: int (default: 480) - Output width
+```
+
+**Video Filter**
+```
+POST /api/tools/video-filter
+Content-Type: multipart/form-data
+- video: file (required)
+- filter_type: string (default: "grayscale")
+  Options: "grayscale", "sepia", "negative", "blur", "sharpen", "vintage", "vignette", "mirror"
+```
+
+**Add Watermark**
+```
+POST /api/tools/watermark
+Content-Type: multipart/form-data
+- video: file (required)
+- text: string (default: "MediaTools")
+- position: string (default: "bottom-right") - Options: "top-left", "top-right", "bottom-left", "bottom-right", "center"
+- font_size: int (default: 24)
+```
+
+**Fade Video**
+```
+POST /api/tools/fade
+Content-Type: multipart/form-data
+- video: file (required)
+- fade_in: float (default: 1.0) - Fade in duration in seconds
+- fade_out: float (default: 1.0) - Fade out duration in seconds
+```
+
+**Mute Video**
+```
+POST /api/tools/mute-video
+Content-Type: multipart/form-data
+- video: file (required)
+```
+
+**Extract Frame**
+```
+POST /api/tools/extract-frame
+Content-Type: multipart/form-data
+- video: file (required)
+- timestamp: float (default: 0) - Time in seconds to extract frame
+```
+
+#### Audio Processing
+
+**Extract Audio**
+```
+POST /api/tools/extract-audio
+Content-Type: multipart/form-data
+- video: file (required)
+- format: string (default: "mp3") - Options: "mp3", "wav", "flac", "aac", "ogg"
+- bitrate: string (default: "192k")
+```
+
+**Trim Audio**
+```
+POST /api/tools/trim-audio
+Content-Type: multipart/form-data
+- audio: file (required)
+- start: float (default: 0) - Start time in seconds
+- end: float (default: 30) - End time in seconds
+```
+
+**Convert Audio**
+```
+POST /api/tools/convert-audio
+Content-Type: multipart/form-data
+- audio: file (required)
+- format: string (default: "mp3") - Options: "mp3", "wav", "flac", "aac", "ogg"
+- bitrate: string (default: "192k")
+```
+
+**Adjust Volume**
+```
+POST /api/tools/adjust-volume
+Content-Type: multipart/form-data
+- video: file (required)
+- volume: float (default: 1.5) - Volume multiplier (0.0-5.0)
+```
+
+**Add Audio to Video**
+```
+POST /api/tools/add-audio
+Content-Type: multipart/form-data
+- video: file (required)
+- audio: file (required)
+- mode: string (default: "replace") - Options: "replace", "mix"
+```
+
+**AI Stem Separation**
+```
+POST /api/split
+Content-Type: multipart/form-data
+- audio: file (required) - Audio or video file
+- stems: int (default: 2) - Options: 2 (vocals/instrumental), 4 (vocals/drums/bass/other), 5 (vocals/drums/bass/piano/other)
+
+Progress: GET /api/progress/{task_id}
+Download: GET /api/download/{task_id}/{stem_type}
+- stem_type for 2 stems: "vocals", "no_vocals"
+- stem_type for 4 stems: "vocals", "drums", "bass", "other"
+- stem_type for 5 stems: "vocals", "drums", "bass", "piano", "other"
+```
+
+#### Image Processing
+
+**Compress Image**
+```
+POST /api/tools/compress-image
+Content-Type: multipart/form-data
+- image: file (required)
+- quality: int (default: 80) - Quality 1-100 (higher=better)
+```
+
+**Resize Image**
+```
+POST /api/tools/resize-image
+Content-Type: multipart/form-data
+- image: file (required)
+- width: int (default: 800)
+- height: int (default: 600) - Use -1 to maintain aspect ratio
+```
+
+**Remove Background (AI)**
+```
+POST /api/tools/remove-background
+Content-Type: multipart/form-data
+- file: file (required) - Image or video file
+Output: PNG with transparency (images), WebM with alpha channel (videos)
+Note: Video processing is frame-by-frame and may take longer
+```
+
+### Status & Download
+
+**Check Progress**
+```
+GET /api/tools/progress/{task_id}
+```
+
+**Download Result**
+```
+GET /api/tools/download/{task_id}
+Returns: The processed file
+```
+
+### Example: Compress a Video (curl)
+```bash
+# 1. Upload and start processing
+curl -X POST "https://mediatools.hsingh.app/api/tools/compress-video" \
+  -F "video=@input.mp4" \
+  -F "crf=28"
+# Response: {"task_id": "abc-123", "message": "Processing started"}
+
+# 2. Check progress
+curl "https://mediatools.hsingh.app/api/tools/progress/abc-123"
+# Response: {"status": "completed", "progress": 100, ...}
+
+# 3. Download result
+curl -o output.mp4 "https://mediatools.hsingh.app/api/tools/download/abc-123"
+```
+
+### Limits
+- Max file size: 500MB
+- Files auto-deleted after processing
+- No authentication required
+
+## Available Tools (Web UI)
+
+### Video Tools
+- Trim Video: Cut videos with visual timeline editor
+- Crop Video: Crop videos with visual selection
+- Compress Video: Reduce video file size while maintaining quality
+- Resize Video: Change video resolution (4K, 1080p, 720p, custom)
+- Rotate Video: Rotate 90, 180, or 270 degrees
+- Flip Video: Mirror horizontally or vertically
+- Video Speed: Speed up (2x-4x) or slow down (0.25x-0.75x)
+- Reverse Video: Play video backwards with reversed audio
+- Loop Video: Repeat video 2-10 times
+- Boomerang: Create forward-reverse loop effect
+- Aspect Ratio: Change video dimensions for social media
+- Convert Format: Convert between MP4, WebM, MOV, AVI, MKV
+- Video to GIF: Create animated GIFs from video
+- Video Filters: Apply grayscale, sepia, blur, sharpen, vintage effects
+- Add Watermark: Add text watermark with customizable position
+- Fade Video: Add fade in/out transitions
+- Extract Frame: Get still image from any point in video
+
+### Audio Tools
+- Extract Audio: Get audio track from video (MP3, WAV, FLAC)
+- Add Audio: Replace or mix audio in video
+- Adjust Volume: Increase or decrease audio levels (0-500%)
+- Mute Video: Remove audio track completely
+- Convert Audio: Convert between MP3, WAV, FLAC, AAC, OGG
+- Trim Audio: Cut audio files by start/end time
+- Stem Separation: AI-powered separation of vocals, drums, bass, instruments
+
+### Image Tools
+- Compress Image: Optimize image file size (lossy/lossless)
+- Resize Image: Change image dimensions
+- Remove Background: AI-powered background removal for images and videos
+
+## Technical Details
+- Backend: Python FastAPI with FFmpeg
+- Frontend: React with Vite
+- AI: Demucs for stem separation, rembg (U2-Net) for background removal
+- Max file size: 500MB
+- Supported formats: Most video, audio, and image formats
+
+## URLs
+- Homepage: https://mediatools.hsingh.app/
+- Trim Video: https://mediatools.hsingh.app/trim-video
+- Compress Video: https://mediatools.hsingh.app/compress-video
+- Video to GIF: https://mediatools.hsingh.app/video-to-gif
+- Stem Separation: https://mediatools.hsingh.app/stems
+
+## Contact
+Website: https://mediatools.hsingh.app/
